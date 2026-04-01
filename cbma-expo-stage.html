@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CBMA 展会动态舞台页</title>
+  <title>CBMA</title>
   <style>
     :root {
-      --bg-0: #05070b;
-      --bg-1: #0a0d12;
-      --bg-2: #141921;
-      --panel: rgba(17, 21, 29, 0.76);
-      --panel-strong: rgba(25, 31, 42, 0.92);
-      --panel-soft: rgba(255, 255, 255, 0.04);
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 99, 87, 0.34);
-      --text: #f5f4f0;
-      --muted: #9fa8b6;
-      --soft: #d7dce7;
+      --bg-0: #0f151c;
+      --bg-1: #18212b;
+      --bg-2: #273341;
+      --panel: rgba(43, 52, 64, 0.8);
+      --panel-strong: rgba(58, 69, 84, 0.94);
+      --panel-soft: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.14);
+      --line-strong: rgba(255, 99, 87, 0.42);
+      --text: #fbfaf7;
+      --muted: #b7c1cf;
+      --soft: #e3e9f2;
       --red: #d71920;
       --red-soft: #ff6a57;
       --red-deep: #8b1017;
-      --silver: #bac3d1;
+      --silver: #d1d8e3;
       --gold: #f8dcc2;
-      --glow-red: 0 0 28px rgba(215, 25, 32, 0.32);
-      --glow-soft: 0 0 50px rgba(255, 106, 87, 0.14);
+      --glow-red: 0 0 28px rgba(215, 25, 32, 0.24);
+      --glow-soft: 0 0 54px rgba(255, 106, 87, 0.18);
       --stage-pad-x: 3.6rem;
       --stage-pad-top: 2.4rem;
       --stage-pad-bottom: 1.8rem;
@@ -41,8 +41,8 @@
       min-height: 100%;
       overflow: hidden;
       background:
-        radial-gradient(circle at top, rgba(215, 25, 32, 0.18), transparent 28%),
-        linear-gradient(160deg, #05070b 0%, #090c12 44%, #06080c 100%);
+        radial-gradient(circle at top, rgba(255, 106, 87, 0.22), transparent 30%),
+        linear-gradient(160deg, #121922 0%, #1a2430 44%, #111822 100%);
       color: var(--text);
       font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
     }
@@ -63,12 +63,12 @@
       aspect-ratio: 16 / 9;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% -10%, rgba(255, 99, 87, 0.12), transparent 34%),
-        linear-gradient(180deg, rgba(10, 13, 18, 0.96) 0%, rgba(5, 7, 11, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+        radial-gradient(circle at 50% -10%, rgba(255, 99, 87, 0.16), transparent 34%),
+        linear-gradient(180deg, rgba(24, 31, 40, 0.97) 0%, rgba(17, 22, 30, 0.99) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-        0 25px 90px rgba(0, 0, 0, 0.65);
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+        0 25px 90px rgba(0, 0, 0, 0.45);
       isolation: isolate;
     }
 
@@ -83,9 +83,9 @@
 
     .stage-shell::before {
       background:
-        radial-gradient(circle at 20% 18%, rgba(255, 106, 87, 0.08), transparent 22%),
-        radial-gradient(circle at 78% 16%, rgba(255, 106, 87, 0.05), transparent 16%),
-        radial-gradient(circle at 50% 74%, rgba(255, 255, 255, 0.04), transparent 28%);
+        radial-gradient(circle at 20% 18%, rgba(255, 106, 87, 0.12), transparent 22%),
+        radial-gradient(circle at 78% 16%, rgba(255, 106, 87, 0.08), transparent 16%),
+        radial-gradient(circle at 50% 74%, rgba(255, 255, 255, 0.06), transparent 28%);
       filter: blur(10px);
     }
 
@@ -237,7 +237,7 @@
 
     .header-copy {
       display: grid;
-      gap: 0.45rem;
+      /* gap: 0.45rem; */
     }
 
     .eyebrow {
@@ -246,6 +246,7 @@
       font-size: 0.82rem;
       letter-spacing: 0.35rem;
       text-transform: uppercase;
+      text-align: center;
     }
 
     .brand-header h1 {
@@ -262,6 +263,8 @@
       align-items: center;
       color: var(--muted);
       font-size: 0.88rem;
+      width: 100%;
+      justify-content: center;
     }
 
     .header-meta .divider {
@@ -387,7 +390,7 @@
 
     .scene-headline {
       margin: 1rem 0 0;
-      max-width: 13.8em;
+      /* max-width: 13.8em; */
       font-size: clamp(2rem, 2.75vw, 3.45rem);
       line-height: 1.14;
       letter-spacing: 0.04rem;
@@ -435,7 +438,12 @@
       font-size: 0.82rem;
       letter-spacing: 0.08rem;
     }
-
+    .scene-intro{
+      background-image: url(./bigData7.png);
+      background-repeat: no-repeat;
+      background-size: 51%;
+      background-position: 26% 141%;
+    }
     .scene-intro .scene-shell {
       grid-template-columns: 1.12fr 0.88fr;
       align-items: center;
@@ -519,10 +527,10 @@
       max-width: 28rem;
       padding: 1.15rem 1.25rem 1.25rem;
       border-radius: 1.35rem;
-      background: linear-gradient(180deg, rgba(26, 32, 42, 0.88), rgba(11, 14, 20, 0.92));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(49, 58, 72, 0.9), rgba(27, 33, 43, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
         0 12px 32px rgba(0, 0, 0, 0.22);
     }
 
@@ -599,20 +607,22 @@
     }
 
     .foundation-copy {
-      max-width: 46rem;
+      /* max-width: 46rem; */
     }
 
     .data-pipeline {
-      position: relative;
+      position: absolute;
       align-self: start;
+      right: 0;
+      top: 5rem;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 0.7rem;
-      padding: 0.95rem;
+      gap: 0.5rem;
+      padding: 0.5rem;
       border-radius: 1.2rem;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      min-width: 24rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 25rem;
     }
 
     .data-pipeline::before {
@@ -620,7 +630,7 @@
       position: absolute;
       left: 1.2rem;
       right: 1.2rem;
-      top: 50%;
+      top: 40%;
       height: 1px;
       background: linear-gradient(90deg, rgba(255, 99, 87, 0.2), rgba(255, 99, 87, 0.8), rgba(255, 99, 87, 0.2));
       transform: translateY(-50%);
@@ -635,9 +645,9 @@
       gap: 0.45rem;
       padding: 0.85rem 0.5rem;
       border-radius: 1rem;
-      background: linear-gradient(180deg, rgba(255, 99, 87, 0.18), rgba(255, 255, 255, 0.03));
-      border: 1px solid rgba(255, 99, 87, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      background: linear-gradient(180deg, rgba(255, 99, 87, 0.24), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(255, 99, 87, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .pipeline-step strong {
@@ -658,7 +668,9 @@
       gap: 1rem;
       align-items: stretch;
     }
-
+    .scene-synergy .foundation-grid{
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .foundation-card {
       position: relative;
       overflow: hidden;
@@ -667,10 +679,10 @@
       gap: 0.7rem;
       padding: 1.25rem;
       border-radius: 1.4rem;
-      background: linear-gradient(180deg, rgba(30, 37, 48, 0.92), rgba(12, 16, 22, 0.94));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(53, 64, 79, 0.94), rgba(29, 36, 47, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
         0 12px 30px rgba(0, 0, 0, 0.22);
     }
 
@@ -872,7 +884,7 @@
     }
 
     .scene-synergy .scene-shell {
-      grid-template-columns: 0.94fr 1.06fr;
+      grid-template-rows: auto 1fr;
       gap: 1.6rem;
       align-items: center;
     }
@@ -893,9 +905,9 @@
       margin-top: 1.6rem;
       padding: 1.35rem 1.3rem;
       border-radius: 1.3rem;
-      background: linear-gradient(180deg, rgba(29, 35, 46, 0.9), rgba(11, 14, 20, 0.94));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      background: linear-gradient(180deg, rgba(52, 62, 77, 0.92), rgba(28, 34, 45, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .detail-label {
@@ -1048,10 +1060,10 @@
       display: grid;
       place-items: center;
       border-radius: 1.4rem;
-      background: linear-gradient(180deg, rgba(30, 37, 47, 0.92), rgba(13, 17, 24, 0.96));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(53, 64, 78, 0.94), rgba(30, 36, 47, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
         0 8px 24px rgba(0, 0, 0, 0.22);
       color: var(--soft);
       cursor: pointer;
@@ -1106,8 +1118,8 @@
     .synergy-footer span {
       padding: 0.45rem 0.78rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--soft);
       font-size: 0.76rem;
       letter-spacing: 0.05rem;
@@ -1140,8 +1152,8 @@
     .value-badges span {
       padding: 0.48rem 0.82rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: rgba(255, 255, 255, 0.72);
       font-size: 0.78rem;
       letter-spacing: 0.08rem;
@@ -1165,10 +1177,10 @@
       overflow: hidden;
       padding: 1.25rem 1.3rem;
       border-radius: 1.4rem;
-      background: linear-gradient(180deg, rgba(29, 35, 46, 0.9), rgba(10, 13, 18, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(52, 62, 77, 0.92), rgba(27, 34, 45, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
         0 12px 28px rgba(0, 0, 0, 0.24);
     }
 
@@ -1213,7 +1225,7 @@
     }
 
     .highlight-line strong {
-      min-width: 4.2rem;
+      min-width: 11rem;
       color: var(--red-soft);
       font-size: 1.38rem;
     }
@@ -1603,9 +1615,9 @@
     <div class="ambient-particles"></div>
 
     <header class="brand-header">
+      <p class="eyebrow">CBMA Data-Infra / Expo Stage</p>
       <div class="header-copy">
-        <p class="eyebrow">2026.03 / 北京</p>
-        <h1>人工智能驱动无机非金属材料研发工作汇报</h1>
+        <h1>中国建材总院 CBMA 数据智能体系</h1>
         <div class="header-meta">
           <span>数据底座</span>
           <span class="divider"></span>
@@ -1614,7 +1626,6 @@
           <span>价值转化</span>
         </div>
       </div>
-
       <div class="brand-mark">
         <div class="logo-emblem" aria-hidden="true"></div>
         <div class="brand-label">
@@ -1629,7 +1640,7 @@
         <div class="scene-shell">
           <div class="intro-copy">
             <p class="scene-kicker">core data architecture</p>
-            <h2 class="scene-headline">中国建材总院<span class="scene-accent">核心数据资源架构</span></h2>
+            <h3 class="scene-headline">中国建材总院<span class="scene-accent">核心数据资源架构</span></h3>
             <p class="scene-summary">围绕中国建材总院 76 年积累的高价值数据资源，串联 CBMA“采-融-知-用”无机非金属行业数据底座、“学科-配方-工艺-装备-验证”五元协同理论框架，以及 CBMA 大模型和自主研发智能体。</p>
 
             <div class="metric-row">
@@ -1638,10 +1649,26 @@
                 <span>高价值数据沉淀</span>
               </div>
               <div class="metric-chip">
-                <strong>4 个章节</strong>
-                <span>架构 / 底座 / 协同 / 智能体</span>
+                <strong>11 亿+</strong>
+                <span>多元数据规模</span>
+              </div>
+              <div class="metric-chip">
+                <strong>10 亿条</strong>
+                <span>高价值数据集</span>
+              </div>
+              <div class="metric-chip">
+                <strong>2166 个</strong>
+                <span>知识图谱节点</span>
+              </div>
+              <div class="metric-chip">
+                <strong>1300 +</strong>
+                <span>跨学科关联关系</span>
               </div>
             </div>
+
+            <!-- <div>
+              <img src="bigData6.png" alt="CBMA Data Architecture" style="width: 100%;max-height: 40vh;object-fit: scale-down;" />
+            </div> -->
           </div>
 
           <div class="intro-stack">
@@ -1674,7 +1701,7 @@
           <div class="foundation-top">
             <div class="foundation-copy">
               <p class="scene-kicker">data foundation / 采-融-知-用</p>
-              <h2 class="scene-headline">创建无机非金属材料<span class="scene-accent">“采-融-知-用”多层次全链条数据底座</span></h2>
+              <h2 class="scene-headline">创建无机非金属材料<span class="scene-accent">“采-融-知-用”</span>多层次全链条数据底座</h2>
               <p class="scene-summary">研发了覆盖无机非金属材料全生命周期的多模态数据自动抽取、加工、融合技术，并以低碳建材为验证场景，创建了国际上首个高效集成低碳建材知识推理、数据知识图谱与高通量多源数据采集技术的多层次全链条数据底座。</p>
             </div>
 
@@ -1793,30 +1820,34 @@
 
       <section class="scene scene-synergy" data-scene-index="2" data-scene-name="五元">
         <div class="scene-shell">
-          <div class="synergy-copy">
-            <p class="scene-kicker">five-element synergy</p>
-            <h2 class="scene-headline">构建完整的<span class="scene-accent">“学科-配方-工艺-装备-验证”五元协同算法新范式</span></h2>
-            <p class="scene-summary">五元协同的新范式是总院突破传统发展瓶颈的核心引擎，形成以材料性能快速预测、配方智能优化为主体的低碳建材智能研发算法库，实现材料正向预测与反向设计。</p>
-
-            <div class="synergy-detail-card">
-              <span class="detail-label">行业痛点 / 理论特点</span>
-              <h3 class="detail-title" id="synergy-title">学科</h3>
-              <p class="detail-subtitle" id="synergy-subtitle">行业痛点：无机非金属材料的复杂性在于其多相、多尺度、非平衡态的特征，不同学科背后是截然不同的热力学与动力学机制。</p>
-              <ul class="detail-points" id="synergy-points">
-                <li>理论特点：在五元模型中，“学科”不仅是分类标签，更是知识的先验约束。</li>
-                <li>将七大学科的基础定律转化为模型可理解的结构化知识图谱，突破传统单学科知识壁垒。</li>
-              </ul>
-            </div>
-
-            <div class="synergy-footer">
-              <span>数据+知识双驱动</span>
-              <span>正向预测与反向设计</span>
-              <span>自动化智能分析反馈</span>
-              <span>监控与闭环控制</span>
-            </div>
+          <div class="value-head">
+            <div class="foundation-top">
+              <div class="foundation-copy">
+                <p class="scene-kicker">five-element synergy</p>
+                <h2 class="scene-headline">构建完整的<span class="scene-accent">“学科-配方-工艺-装备-验证”五元协同算法新范式</span></h2>
+                <p class="scene-summary">五元协同的新范式是总院突破传统发展瓶颈的核心引擎，形成以材料性能快速预测、配方智能优化为主体的低碳建材智能研发算法库，实现材料正向预测与反向设计。</p>
+              </div>
+           </div>
           </div>
-
-          <div class="synergy-stage">
+           <div class="foundation-grid">
+            <div class="synergy-copy">
+              <div class="synergy-detail-card">
+                <span class="detail-label">行业痛点 / 理论特点</span>
+                <h3 class="detail-title" id="synergy-title">学科</h3>
+                <p class="detail-subtitle" id="synergy-subtitle">行业痛点：无机非金属材料的复杂性在于其多相、多尺度、非平衡态的特征，不同学科背后是截然不同的热力学与动力学机制。</p>
+                <ul class="detail-points" id="synergy-points">
+                  <li>理论特点：在五元模型中，“学科”不仅是分类标签，更是知识的先验约束。</li>
+                  <li>将七大学科的基础定律转化为模型可理解的结构化知识图谱，突破传统单学科知识壁垒。</li>
+                </ul>
+              </div>
+              <div class="synergy-footer">
+                <span>数据+知识双驱动</span>
+                <span>正向预测与反向设计</span>
+                <span>自动化智能分析反馈</span>
+                <span>监控与闭环控制</span>
+              </div>
+            </div>
+            <div class="synergy-stage">
             <div class="synergy-grid"></div>
 
             <svg class="synergy-lines" viewBox="0 0 100 100" aria-hidden="true">
@@ -1853,6 +1884,7 @@
               <span class="node-mini">validation</span>
             </button>
           </div>
+           </div>
         </div>
       </section>
 
@@ -1986,9 +2018,9 @@
 
     <footer class="control-bar">
       <div class="scene-status">
-        <span class="status-pulse" aria-hidden="true"></span>
+        <!-- <span class="status-pulse" aria-hidden="true"></span>
         <span class="scene-index" id="scene-index">01 / 04</span>
-        <span class="scene-name" id="scene-name">架构</span>
+        <span class="scene-name" id="scene-name">架构</span> -->
       </div>
 
       <div class="control-group">
