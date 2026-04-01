@@ -284,24 +284,10 @@
       position: relative;
       width: 4.45rem;
       aspect-ratio: 1;
-      background: var(--red);
-      clip-path: polygon(32% 0%, 68% 0%, 100% 32%, 100% 68%, 68% 100%, 32% 100%, 0% 68%, 0% 32%);
-      box-shadow: var(--glow-red);
-    }
-
-    .logo-emblem::before,
-    .logo-emblem::after {
-      content: "";
-      position: absolute;
-      inset: 28%;
-      background: rgba(255, 255, 255, 0.96);
-      clip-path: polygon(32% 0%, 68% 0%, 100% 32%, 100% 68%, 68% 100%, 32% 100%, 0% 68%, 0% 32%);
-    }
-
-    .logo-emblem::after {
-      inset: 38%;
-      background: var(--red);
-      opacity: 0.95;
+      background-image: url(./logo.png);
+      background-repeat: no-repeat;
+      background-size: 100%;
+      background-position: 0% 100%;
     }
 
     .brand-label {
@@ -354,7 +340,7 @@
     .scene::before {
       content: "";
       position: absolute;
-      inset: 2.25rem 1.8rem 1.55rem;
+      inset: 9.25rem 1.8rem 1.55rem;
       border-radius: 1.6rem;
       border: 1px solid rgba(255, 255, 255, 0.05);
       background:
@@ -1615,7 +1601,7 @@
     <div class="ambient-particles"></div>
 
     <header class="brand-header">
-      <p class="eyebrow">CBMA Data-Infra / Expo Stage</p>
+      <!-- <p class="eyebrow">CBMA Data-Infra / Expo Stage</p> -->
       <div class="header-copy">
         <h1>中国建材总院 CBMA 数据智能体系</h1>
         <div class="header-meta">
