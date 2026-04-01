@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBMA 展会动态舞台页</title>
+  <style>
+    :root {
+      --bg-0: #05070b;
+      --bg-1: #0a0d12;
+      --bg-2: #141921;
+      --panel: rgba(17, 21, 29, 0.76);
+      --panel-strong: rgba(25, 31, 42, 0.92);
+      --panel-soft: rgba(255, 255, 255, 0.04);
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 99, 87, 0.34);
+      --text: #f5f4f0;
+      --muted: #9fa8b6;
+      --soft: #d7dce7;
+      --red: #d71920;
+      --red-soft: #ff6a57;
+      --red-deep: #8b1017;
+      --silver: #bac3d1;
+      --gold: #f8dcc2;
+      --glow-red: 0 0 28px rgba(215, 25, 32, 0.32);
+      --glow-soft: 0 0 50px rgba(255, 106, 87, 0.14);
+      --stage-pad-x: 3.6rem;
+      --stage-pad-top: 2.4rem;
+      --stage-pad-bottom: 1.8rem;
+      --scene-duration: 8200ms;
+      --transition: 760ms cubic-bezier(.16, 1, .3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top, rgba(215, 25, 32, 0.18), transparent 28%),
+        linear-gradient(160deg, #05070b 0%, #090c12 44%, #06080c 100%);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .stage-shell {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 99, 87, 0.12), transparent 34%),
+        linear-gradient(180deg, rgba(10, 13, 18, 0.96) 0%, rgba(5, 7, 11, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 25px 90px rgba(0, 0, 0, 0.65);
+      isolation: isolate;
+    }
+
+    .stage-shell::before,
+    .stage-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage-shell::before {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 106, 87, 0.08), transparent 22%),
+        radial-gradient(circle at 78% 16%, rgba(255, 106, 87, 0.05), transparent 16%),
+        radial-gradient(circle at 50% 74%, rgba(255, 255, 255, 0.04), transparent 28%);
+      filter: blur(10px);
+    }
+
+    .stage-shell::after {
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.03) 50%, transparent 100%),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px);
+      mix-blend-mode: screen;
+      opacity: 0.28;
+    }
+
+    .ambient-grid,
+    .ambient-rings,
+    .ambient-beam,
+    .ambient-pulses,
+    .ambient-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-grid::before,
+    .ambient-grid::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .ambient-grid::before {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 4rem 4rem;
+      transform: perspective(1100px) rotateX(77deg) translateY(16%);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.92) 26%, transparent 100%);
+      opacity: 0.55;
+    }
+
+    .ambient-grid::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 99, 87, 0.2), transparent);
+      width: 28rem;
+      transform: skewX(-30deg) translateX(-150%);
+      animation: beam-slide 10s linear infinite;
+      filter: blur(4px);
+      opacity: 0.6;
+    }
+
+    .ambient-rings::before,
+    .ambient-rings::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 35px rgba(255, 255, 255, 0.02);
+    }
+
+    .ambient-rings::before {
+      width: 32rem;
+      height: 32rem;
+      right: -8rem;
+      top: 4rem;
+      border-color: rgba(255, 99, 87, 0.12);
+    }
+
+    .ambient-rings::after {
+      width: 26rem;
+      height: 26rem;
+      left: -7rem;
+      bottom: 1rem;
+    }
+
+    .ambient-beam::before,
+    .ambient-beam::after {
+      content: "";
+      position: absolute;
+      width: 36rem;
+      height: 36rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 99, 87, 0.18), transparent 65%);
+      filter: blur(14px);
+      animation: pulse-float 7.8s ease-in-out infinite;
+    }
+
+    .ambient-beam::before {
+      left: -10rem;
+      top: -11rem;
+    }
+
+    .ambient-beam::after {
+      right: -8rem;
+      bottom: -12rem;
+      animation-delay: -3.8s;
+    }
+
+    .ambient-pulses::before,
+    .ambient-pulses::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 99, 87, 0.45), transparent);
+      filter: blur(1px);
+    }
+
+    .ambient-pulses::before {
+      left: 12%;
+      right: 14%;
+      bottom: 24%;
+      height: 1px;
+      animation: line-flicker 4.6s linear infinite;
+    }
+
+    .ambient-pulses::after {
+      left: 20%;
+      right: 18%;
+      top: 18%;
+      height: 1px;
+      animation: line-flicker 6s linear infinite reverse;
+      opacity: 0.45;
+    }
+
+    .ambient-particles {
+      background:
+        radial-gradient(circle at 10% 15%, rgba(255, 255, 255, 0.62) 0 1px, transparent 1px),
+        radial-gradient(circle at 26% 68%, rgba(255, 255, 255, 0.46) 0 1px, transparent 1px),
+        radial-gradient(circle at 39% 28%, rgba(255, 106, 87, 0.58) 0 1px, transparent 1px),
+        radial-gradient(circle at 52% 48%, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px),
+        radial-gradient(circle at 66% 18%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px),
+        radial-gradient(circle at 82% 66%, rgba(255, 106, 87, 0.58) 0 1px, transparent 1px),
+        radial-gradient(circle at 92% 26%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1px);
+      opacity: 0.45;
+      animation: particles-drift 18s linear infinite;
+    }
+
+    .brand-header,
+    .control-bar,
+    .scene-track {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: var(--stage-pad-top) var(--stage-pad-x) 0;
+    }
+
+    .header-copy {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.82rem;
+      letter-spacing: 0.35rem;
+      text-transform: uppercase;
+    }
+
+    .brand-header h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 3vw, 3.35rem);
+      font-weight: 700;
+      letter-spacing: 0.08rem;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.06);
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .header-meta .divider {
+      width: 2.4rem;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 99, 87, 0.5));
+    }
+
+    .brand-mark {
+      display: grid;
+      justify-items: end;
+      gap: 0.75rem;
+      min-width: 10rem;
+    }
+
+    .logo-emblem {
+      position: relative;
+      width: 4.45rem;
+      aspect-ratio: 1;
+      background: var(--red);
+      clip-path: polygon(32% 0%, 68% 0%, 100% 32%, 100% 68%, 68% 100%, 32% 100%, 0% 68%, 0% 32%);
+      box-shadow: var(--glow-red);
+    }
+
+    .logo-emblem::before,
+    .logo-emblem::after {
+      content: "";
+      position: absolute;
+      inset: 28%;
+      background: rgba(255, 255, 255, 0.96);
+      clip-path: polygon(32% 0%, 68% 0%, 100% 32%, 100% 68%, 68% 100%, 32% 100%, 0% 68%, 0% 32%);
+    }
+
+    .logo-emblem::after {
+      inset: 38%;
+      background: var(--red);
+      opacity: 0.95;
+    }
+
+    .brand-label {
+      display: grid;
+      justify-items: end;
+      gap: 0.18rem;
+    }
+
+    .brand-label strong {
+      font-size: 1.06rem;
+      letter-spacing: 0.08rem;
+      color: var(--text);
+    }
+
+    .brand-label span {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.62);
+      letter-spacing: 0.22rem;
+      text-transform: uppercase;
+    }
+
+    .scene-track {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 8.7rem var(--stage-pad-x) 5.6rem;
+      display: grid;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(2.6%);
+      transition:
+        opacity var(--transition),
+        transform var(--transition),
+        visibility var(--transition);
+      pointer-events: none;
+    }
+
+    .scene.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 2.25rem 1.8rem 1.55rem;
+      border-radius: 1.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005)),
+        linear-gradient(180deg, rgba(19, 24, 32, 0.48), rgba(5, 7, 11, 0.12));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      z-index: -1;
+    }
+
+    .scene-shell {
+      position: relative;
+      height: 100%;
+      display: grid;
+    }
+
+    .scene-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.72rem;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.92rem;
+      letter-spacing: 0.26rem;
+      text-transform: uppercase;
+    }
+
+    .scene-kicker::before {
+      content: "";
+      width: 3.5rem;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 99, 87, 0.7), transparent);
+    }
+
+    .scene-headline {
+      margin: 1rem 0 0;
+      max-width: 13.8em;
+      font-size: clamp(2rem, 2.75vw, 3.45rem);
+      line-height: 1.14;
+      letter-spacing: 0.04rem;
+    }
+
+    .scene-summary {
+      margin: 1.15rem 0 0;
+      max-width: 39rem;
+      color: var(--soft);
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    .scene-accent {
+      color: var(--red-soft);
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 1.1rem;
+      margin-top: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    .metric-chip {
+      min-width: 10.2rem;
+      padding: 0.95rem 1.15rem;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .metric-chip strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.32rem;
+      font-weight: 700;
+    }
+
+    .metric-chip span {
+      display: block;
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.08rem;
+    }
+
+    .scene-intro .scene-shell {
+      grid-template-columns: 1.12fr 0.88fr;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .intro-copy {
+      align-self: start;
+      padding-top: 1.6rem;
+    }
+
+    .intro-stack {
+      position: relative;
+      justify-self: end;
+      width: 100%;
+      max-width: 34rem;
+      height: 30rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .intro-orbit {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      width: 14rem;
+      height: 14rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 99, 87, 0.3), rgba(255, 99, 87, 0.02));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), var(--glow-soft);
+    }
+
+    .orbit-ring,
+    .orbit-ring::before,
+    .orbit-ring::after {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      content: "";
+      inset: 0;
+    }
+
+    .orbit-ring {
+      animation: rotate-cw 18s linear infinite;
+    }
+
+    .orbit-ring::before {
+      inset: -1.55rem;
+      border-color: rgba(255, 99, 87, 0.24);
+      animation: rotate-ccw 14s linear infinite;
+    }
+
+    .orbit-ring::after {
+      inset: -3.1rem;
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.08);
+      animation: rotate-cw 30s linear infinite;
+    }
+
+    .orbit-core {
+      display: grid;
+      place-items: center;
+      width: 7rem;
+      height: 7rem;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 99, 87, 0.42);
+      font-size: 1.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16rem;
+      color: var(--text);
+      box-shadow: var(--glow-red);
+      z-index: 2;
+    }
+
+    .intro-layer {
+      position: absolute;
+      width: 100%;
+      max-width: 28rem;
+      padding: 1.15rem 1.25rem 1.25rem;
+      border-radius: 1.35rem;
+      background: linear-gradient(180deg, rgba(26, 32, 42, 0.88), rgba(11, 14, 20, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .intro-layer::before {
+      content: "";
+      position: absolute;
+      left: 1.25rem;
+      right: 1.25rem;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 99, 87, 0.7), transparent 80%);
+    }
+
+    .intro-layer h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.1rem;
+    }
+
+    .intro-layer p {
+      margin: 0.65rem 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.92rem;
+    }
+
+    .intro-layer.top {
+      top: 1rem;
+      right: 1.2rem;
+    }
+
+    .intro-layer.middle {
+      bottom: 10rem;
+      left: 0;
+    }
+
+    .intro-layer.bottom {
+      bottom: 1rem;
+      right: 1.4rem;
+    }
+
+    .intro-path {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 27rem;
+      height: 27rem;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 99, 87, 0.18);
+      mask-image: linear-gradient(180deg, rgba(255,255,255,.8), transparent 98%);
+    }
+
+    .intro-path::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border-top: 2px solid rgba(255, 99, 87, 0.54);
+      border-right: 2px solid transparent;
+      transform: rotate(28deg);
+      animation: rotate-cw 9s linear infinite;
+    }
+
+    .scene-foundation .scene-shell {
+      grid-template-rows: auto 1fr auto;
+      gap: 1.3rem;
+    }
+
+    .foundation-top {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .foundation-copy {
+      max-width: 46rem;
+    }
+
+    .data-pipeline {
+      position: relative;
+      align-self: start;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      padding: 0.95rem;
+      border-radius: 1.2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 24rem;
+    }
+
+    .data-pipeline::before {
+      content: "";
+      position: absolute;
+      left: 1.2rem;
+      right: 1.2rem;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 99, 87, 0.2), rgba(255, 99, 87, 0.8), rgba(255, 99, 87, 0.2));
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+
+    .pipeline-step {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 0.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, rgba(255, 99, 87, 0.18), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 99, 87, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .pipeline-step strong {
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    .pipeline-step span {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 0.75rem;
+      letter-spacing: 0.12rem;
+      text-transform: uppercase;
+    }
+
+    .foundation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .foundation-card {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 0.7rem;
+      padding: 1.25rem;
+      border-radius: 1.4rem;
+      background: linear-gradient(180deg, rgba(30, 37, 48, 0.92), rgba(12, 16, 22, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .foundation-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 99, 87, 0.12), transparent 45%);
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+
+    .foundation-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 1rem;
+      display: grid;
+      place-items: center;
+      font-size: 1.22rem;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255, 99, 87, 0.32), rgba(255, 99, 87, 0.08));
+      border: 1px solid rgba(255, 99, 87, 0.26);
+      box-shadow: var(--glow-red);
+    }
+
+    .foundation-card h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: 0.04rem;
+    }
+
+    .foundation-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-self: end;
+    }
+
+    .card-tags span {
+      padding: 0.32rem 0.62rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--silver);
+      font-size: 0.74rem;
+      letter-spacing: 0.06rem;
+    }
+
+    .foundation-platform {
+      position: relative;
+      padding: 1.25rem 1.5rem 1.6rem;
+      border-radius: 1.8rem 1.8rem 1rem 1rem;
+      background:
+        linear-gradient(180deg, rgba(255, 99, 87, 0.22), rgba(28, 33, 44, 0.96) 24%, rgba(11, 15, 20, 0.96) 100%);
+      border: 1px solid rgba(255, 99, 87, 0.38);
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        var(--glow-red);
+      overflow: hidden;
+    }
+
+    .foundation-platform::before,
+    .foundation-platform::after {
+      content: "";
+      position: absolute;
+      inset: auto;
+      pointer-events: none;
+    }
+
+    .foundation-platform::before {
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 0.3rem;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      opacity: 0.8;
+    }
+
+    .foundation-platform::after {
+      left: -20%;
+      bottom: 18%;
+      width: 40%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: rotate(-8deg);
+      animation: beam-slide 6s linear infinite;
+      opacity: 0.65;
+    }
+
+    .foundation-base-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .foundation-base-header h3 {
+      margin: 0;
+      font-size: 1.72rem;
+      letter-spacing: 0.08rem;
+    }
+
+    .foundation-base-header p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .foundation-badges {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .foundation-badges span {
+      padding: 0.52rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: var(--soft);
+      letter-spacing: 0.08rem;
+    }
+
+    .foundation-meta {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+      margin-top: 1rem;
+      align-items: start;
+    }
+
+    .foundation-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem 1.2rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .foundation-list li {
+      position: relative;
+      padding-left: 1.2rem;
+      color: var(--soft);
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .foundation-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--red-soft);
+    }
+
+    .foundation-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .foundation-stat {
+      padding: 0.85rem 0.95rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .foundation-stat strong {
+      display: block;
+      font-size: 1.28rem;
+      color: var(--text);
+    }
+
+    .foundation-stat span {
+      display: block;
+      margin-top: 0.28rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .scene-foundation.is-active .foundation-platform {
+      animation: platform-rise 1s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .scene-synergy .scene-shell {
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 1.6rem;
+      align-items: center;
+    }
+
+    .synergy-copy {
+      padding-right: 1rem;
+    }
+
+    .synergy-copy .scene-headline {
+      max-width: 12em;
+    }
+
+    .synergy-copy .scene-summary {
+      max-width: 32rem;
+    }
+
+    .synergy-detail-card {
+      margin-top: 1.6rem;
+      padding: 1.35rem 1.3rem;
+      border-radius: 1.3rem;
+      background: linear-gradient(180deg, rgba(29, 35, 46, 0.9), rgba(11, 14, 20, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .detail-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem;
+      letter-spacing: 0.18rem;
+      text-transform: uppercase;
+    }
+
+    .detail-label::before {
+      content: "";
+      width: 2.4rem;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 99, 87, 0.7), transparent);
+    }
+
+    .detail-title {
+      margin: 0.9rem 0 0;
+      font-size: 1.75rem;
+    }
+
+    .detail-subtitle {
+      margin: 0.65rem 0 0;
+      color: var(--soft);
+      font-size: 0.96rem;
+      line-height: 1.8;
+    }
+
+    .detail-points {
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .detail-points li {
+      position: relative;
+      padding-left: 1.25rem;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 0.92rem;
+    }
+
+    .detail-points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.8rem;
+      width: 0.42rem;
+      height: 0.42rem;
+      border-radius: 50%;
+      background: var(--red-soft);
+      box-shadow: 0 0 12px rgba(255, 99, 87, 0.5);
+    }
+
+    .synergy-stage {
+      position: relative;
+      justify-self: center;
+      width: min(100%, 38rem);
+      aspect-ratio: 1 / 1;
+    }
+
+    .synergy-grid,
+    .synergy-grid::before,
+    .synergy-grid::after {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      content: "";
+    }
+
+    .synergy-grid::before {
+      inset: 16%;
+      border-color: rgba(255, 99, 87, 0.18);
+    }
+
+    .synergy-grid::after {
+      inset: 30%;
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .synergy-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .synergy-lines path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 1.6;
+      stroke-dasharray: 6 8;
+    }
+
+    .synergy-lines path.flow {
+      stroke: rgba(255, 99, 87, 0.7);
+      stroke-dasharray: 10 12;
+      animation: dash-flow 10s linear infinite;
+    }
+
+    .engine-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 11rem;
+      height: 11rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background:
+        radial-gradient(circle, rgba(255, 99, 87, 0.34), rgba(255, 99, 87, 0.08) 55%, transparent 78%),
+        linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255, 99, 87, 0.38);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05),
+        0 0 0 26px rgba(255, 99, 87, 0.02),
+        var(--glow-red);
+      z-index: 2;
+      text-align: center;
+      padding: 1rem;
+      animation: core-breathe 3.4s ease-in-out infinite;
+    }
+
+    .engine-core strong {
+      display: block;
+      font-size: 1.55rem;
+      letter-spacing: 0.08rem;
+    }
+
+    .engine-core span {
+      margin-top: 0.28rem;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.76rem;
+      letter-spacing: 0.16rem;
+      text-transform: uppercase;
+    }
+
+    .synergy-node {
+      position: absolute;
+      width: 7rem;
+      height: 7rem;
+      display: grid;
+      place-items: center;
+      border-radius: 1.4rem;
+      background: linear-gradient(180deg, rgba(30, 37, 47, 0.92), rgba(13, 17, 24, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 8px 24px rgba(0, 0, 0, 0.22);
+      color: var(--soft);
+      cursor: pointer;
+      transition: transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease, color 280ms ease;
+      z-index: 2;
+    }
+
+    .synergy-node:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 99, 87, 0.3);
+    }
+
+    .synergy-node.is-current {
+      color: var(--text);
+      border-color: rgba(255, 99, 87, 0.52);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 1px rgba(255, 99, 87, 0.16),
+        0 16px 34px rgba(0, 0, 0, 0.26),
+        var(--glow-red);
+    }
+
+    .node-title {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06rem;
+    }
+
+    .node-mini {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.14rem;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .node-a { top: 3%; left: 50%; transform: translateX(-50%); }
+    .node-b { top: 22%; right: 6%; }
+    .node-c { bottom: 15%; right: 12%; }
+    .node-d { bottom: 15%; left: 12%; }
+    .node-e { top: 22%; left: 6%; }
+
+    .synergy-footer {
+      display: flex;
+      gap: 0.7rem;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .synergy-footer span {
+      padding: 0.45rem 0.78rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--soft);
+      font-size: 0.76rem;
+      letter-spacing: 0.05rem;
+    }
+
+    .scene-value .scene-shell {
+      grid-template-rows: auto 1fr;
+      gap: 1.35rem;
+    }
+
+    .value-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.6rem;
+      align-items: end;
+    }
+
+    .value-head .scene-summary {
+      max-width: 35rem;
+    }
+
+    .value-badges {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      padding-bottom: 0.45rem;
+    }
+
+    .value-badges span {
+      padding: 0.48rem 0.82rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem;
+      letter-spacing: 0.08rem;
+    }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.15fr 0.95fr;
+      gap: 1rem;
+      min-height: 0;
+    }
+
+    .value-column {
+      display: grid;
+      gap: 1rem;
+      min-height: 0;
+    }
+
+    .value-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 1.25rem 1.3rem;
+      border-radius: 1.4rem;
+      background: linear-gradient(180deg, rgba(29, 35, 46, 0.9), rgba(10, 13, 18, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 12px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .value-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 1.2rem;
+      right: 1.2rem;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 99, 87, 0.75), transparent);
+    }
+
+    .value-panel h3,
+    .value-panel h4 {
+      margin: 0;
+    }
+
+    .value-panel p {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 0.92rem;
+    }
+
+    .value-highlight {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .highlight-line {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .highlight-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .highlight-line strong {
+      min-width: 4.2rem;
+      color: var(--red-soft);
+      font-size: 1.38rem;
+    }
+
+    .highlight-line span {
+      color: var(--soft);
+      line-height: 1.65;
+      font-size: 0.94rem;
+    }
+
+    .value-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    .value-metric {
+      padding: 0.95rem 1rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .value-metric strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .value-metric span {
+      display: block;
+      margin-top: 0.25rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .conversion-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .flow-block {
+      flex: 1;
+      padding: 0.85rem 0.8rem;
+      border-radius: 1rem;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--soft);
+      font-size: 0.88rem;
+    }
+
+    .flow-arrow {
+      width: 2.4rem;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 99, 87, 0.25), rgba(255, 99, 87, 0.8));
+      position: relative;
+      flex: none;
+    }
+
+    .flow-arrow::after {
+      content: "";
+      position: absolute;
+      right: -0.1rem;
+      top: -0.2rem;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-top: 1px solid rgba(255, 99, 87, 0.8);
+      border-right: 1px solid rgba(255, 99, 87, 0.8);
+      transform: rotate(45deg);
+    }
+
+    .scenario-list {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .scenario-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.75rem;
+      padding: 0.85rem 0.9rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .scenario-mark {
+      width: 2.3rem;
+      height: 2.3rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 99, 87, 0.26), rgba(255, 99, 87, 0.08));
+      color: var(--text);
+      font-size: 0.82rem;
+      border: 1px solid rgba(255, 99, 87, 0.28);
+    }
+
+    .scenario-text strong {
+      display: block;
+      font-size: 0.98rem;
+      color: var(--soft);
+    }
+
+    .scenario-text span {
+      display: block;
+      margin-top: 0.25rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+
+    .value-footer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .value-footer .foot-chip {
+      padding: 0.75rem 0.85rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--soft);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .control-bar {
+      position: absolute;
+      left: var(--stage-pad-x);
+      right: var(--stage-pad-x);
+      bottom: var(--stage-pad-bottom);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      z-index: 3;
+    }
+
+    .scene-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.72rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 0.82rem;
+      letter-spacing: 0.14rem;
+      text-transform: uppercase;
+    }
+
+    .status-pulse {
+      position: relative;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--red-soft);
+      box-shadow: 0 0 15px rgba(255, 99, 87, 0.65);
+    }
+
+    .status-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -0.45rem;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 99, 87, 0.35);
+      animation: ping 2.2s ease-out infinite;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .scene-dots {
+      display: inline-flex;
+      gap: 0.55rem;
+      padding: 0.4rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .scene-dot,
+    .nav-button,
+    .autoplay-button {
+      border: none;
+      cursor: pointer;
+      transition: transform 220ms ease, background 220ms ease, border-color 220ms ease, opacity 220ms ease;
+    }
+
+    .scene-dot {
+      width: 0.78rem;
+      height: 0.78rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 0;
+      border: 1px solid transparent;
+    }
+
+    .scene-dot.is-current {
+      background: var(--red-soft);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 18px rgba(255, 99, 87, 0.55);
+    }
+
+    .nav-button,
+    .autoplay-button {
+      min-width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+    }
+
+    .autoplay-button {
+      width: auto;
+      min-width: 5.1rem;
+      border-radius: 999px;
+      padding: 0 1rem;
+      font-size: 0.84rem;
+      letter-spacing: 0.08rem;
+    }
+
+    .nav-button:hover,
+    .autoplay-button:hover,
+    .scene-dot:hover {
+      transform: translateY(-2px);
+    }
+
+    .autoplay-button.is-paused {
+      background: rgba(255, 99, 87, 0.16);
+      border-color: rgba(255, 99, 87, 0.28);
+      color: var(--gold);
+    }
+
+    .scene-index {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.9rem;
+      letter-spacing: 0.1rem;
+    }
+
+    .scene-name {
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.16rem;
+      text-transform: uppercase;
+    }
+
+    @keyframes platform-rise {
+      from {
+        opacity: 0;
+        transform: translateY(68px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes beam-slide {
+      from {
+        transform: skewX(-30deg) translateX(-150%);
+      }
+      to {
+        transform: skewX(-30deg) translateX(380%);
+      }
+    }
+
+    @keyframes rotate-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotate-ccw {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes particles-drift {
+      from { transform: translateY(0); }
+      50% { transform: translateY(-0.7rem); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes pulse-float {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(0.96);
+        opacity: 0.52;
+      }
+      50% {
+        transform: translate3d(0.8rem, 1rem, 0) scale(1.05);
+        opacity: 0.72;
+      }
+    }
+
+    @keyframes line-flicker {
+      0%, 100% { opacity: 0.2; }
+      48% { opacity: 0.62; }
+      50% { opacity: 0.18; }
+      52% { opacity: 0.58; }
+    }
+
+    @keyframes ping {
+      0% {
+        transform: scale(0.65);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(1.8);
+        opacity: 0;
+      }
+    }
+
+    @keyframes dash-flow {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: -120;
+      }
+    }
+
+    @keyframes core-breathe {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow:
+          0 0 0 1px rgba(255,255,255,0.05),
+          0 0 0 26px rgba(255, 99, 87, 0.02),
+          var(--glow-red);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.03);
+        box-shadow:
+          0 0 0 1px rgba(255,255,255,0.07),
+          0 0 0 34px rgba(255, 99, 87, 0.04),
+          0 0 38px rgba(255, 99, 87, 0.26);
+      }
+    }
+
+    @media (max-width: 1280px) {
+      :root {
+        --stage-pad-x: 2.5rem;
+        --stage-pad-top: 2rem;
+        --stage-pad-bottom: 1.3rem;
+      }
+
+      .scene {
+        padding-top: 7.8rem;
+      }
+
+      .brand-header h1 {
+        font-size: 2rem;
+      }
+
+      .scene-headline {
+        font-size: 2rem;
+      }
+
+      .intro-layer {
+        max-width: 24rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-shell" data-scene="0">
+    <div class="ambient-grid"></div>
+    <div class="ambient-rings"></div>
+    <div class="ambient-beam"></div>
+    <div class="ambient-pulses"></div>
+    <div class="ambient-particles"></div>
+
+    <header class="brand-header">
+      <div class="header-copy">
+        <p class="eyebrow">CBMA Data-Infra / Expo Stage</p>
+        <h1>中国建材总院 CBMA 数据智能体系</h1>
+        <div class="header-meta">
+          <span>数据底座</span>
+          <span class="divider"></span>
+          <span>五元协同</span>
+          <span class="divider"></span>
+          <span>价值转化</span>
+        </div>
+      </div>
+
+      <div class="brand-mark">
+        <div class="logo-emblem" aria-hidden="true"></div>
+        <div class="brand-label">
+          <strong>中国建材</strong>
+          <span>future materials</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="scene-track" aria-live="polite">
+      <section class="scene scene-intro is-active" data-scene-index="0" data-scene-name="序幕">
+        <div class="scene-shell">
+          <div class="intro-copy">
+            <p class="scene-kicker">data foundation / theory engine / value layer</p>
+            <h2 class="scene-headline">从 <span class="scene-accent">CBMA 数据底座</span> 出发，驱动五元协同与价值转化</h2>
+            <p class="scene-summary">面向科技展会大屏、视频演示与 PPT 嵌入，重构一个具有舞台感的未来工业科技界面，让复杂体系在数十秒内被清晰看懂。</p>
+
+            <div class="metric-row">
+              <div class="metric-chip">
+                <strong>76 年</strong>
+                <span>高价值数据沉淀</span>
+              </div>
+              <div class="metric-chip">
+                <strong>3 层结构</strong>
+                <span>底座 / 协同 / 转化</span>
+              </div>
+              <div class="metric-chip">
+                <strong>自动演示</strong>
+                <span>轮播与手动切换并存</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="intro-stack">
+            <div class="intro-path"></div>
+            <div class="intro-orbit">
+              <span class="orbit-ring"></span>
+              <span class="orbit-core">CBMA</span>
+            </div>
+
+            <article class="intro-layer top">
+              <h3>价值转化层</h3>
+              <p>研发提效、模型预测、标准支撑与工程服务以结果矩阵的形式持续输出。</p>
+            </article>
+
+            <article class="intro-layer middle">
+              <h3>五元协同层</h3>
+              <p>学科、配方、工艺、装备、验证作为核心引擎，形成闭环迭代的智能研发机制。</p>
+            </article>
+
+            <article class="intro-layer bottom">
+              <h3>CBMA 数据底座</h3>
+              <p>以“采 · 融 · 知 · 用”为主线，贯通科技、双碳、工业实证与模型计算数据。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene scene-foundation" data-scene-index="1" data-scene-name="底座">
+        <div class="scene-shell">
+          <div class="foundation-top">
+            <div class="foundation-copy">
+              <p class="scene-kicker">CBMA data foundation</p>
+              <h2 class="scene-headline">以 <span class="scene-accent">采 · 融 · 知 · 用</span> 为主轴，汇聚多源高价值数据</h2>
+              <p class="scene-summary">将总院 76 年沉淀与行业关键资源转化为可采集、可融合、可认知、可调用的行业数据底座，为后续模型、推理和验证提供统一入口。</p>
+            </div>
+
+            <div class="data-pipeline" aria-label="采融知用流程">
+              <div class="pipeline-step">
+                <strong>采</strong>
+                <span>Capture</span>
+              </div>
+              <div class="pipeline-step">
+                <strong>融</strong>
+                <span>Fusion</span>
+              </div>
+              <div class="pipeline-step">
+                <strong>知</strong>
+                <span>Knowledge</span>
+              </div>
+              <div class="pipeline-step">
+                <strong>用</strong>
+                <span>Application</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="foundation-grid">
+            <article class="foundation-card">
+              <div class="card-icon">科</div>
+              <h3>科技数据集</h3>
+              <p>覆盖教材、期刊、顶级机构成果与实验室实证数据，构建研发知识入口。</p>
+              <div class="card-tags">
+                <span>国际教材</span>
+                <span>顶刊论文</span>
+                <span>实验实证</span>
+              </div>
+            </article>
+
+            <article class="foundation-card">
+              <div class="card-icon">碳</div>
+              <h3>双碳数据集</h3>
+              <p>汇聚碳排因子、生命周期与城市双碳平台数据，支撑低碳转型与评价。</p>
+              <div class="card-tags">
+                <span>LCA</span>
+                <span>碳核查</span>
+                <span>城市平台</span>
+              </div>
+            </article>
+
+            <article class="foundation-card">
+              <div class="card-icon">证</div>
+              <h3>工业实证数据集</h3>
+              <p>连接研发、中试、投产及服役监测全过程，形成工业级闭环验证链路。</p>
+              <div class="card-tags">
+                <span>研发投产</span>
+                <span>工业接入</span>
+                <span>服役监测</span>
+              </div>
+            </article>
+
+            <article class="foundation-card">
+              <div class="card-icon">模</div>
+              <h3>模型计算数据集</h3>
+              <p>组织机理模型、性能预测与仿真验证数据，为智能体与模型联动提供土壤。</p>
+              <div class="card-tags">
+                <span>机理模型</span>
+                <span>预测计算</span>
+                <span>虚拟验证</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="foundation-platform">
+            <div class="foundation-base-header">
+              <div>
+                <h3>CBMA 数据底座</h3>
+                <p>中国建材总院 76 年积累的高价值资源，沉淀为可复用、可推理、可转化的数据基础设施</p>
+              </div>
+
+              <div class="foundation-badges">
+                <span>多模态采集</span>
+                <span>结构化关联</span>
+                <span>知识图谱</span>
+                <span>智能调用</span>
+              </div>
+            </div>
+
+            <div class="foundation-meta">
+              <ul class="foundation-list">
+                <li>七大学科长期积累的材料研发数据与工程经验</li>
+                <li>国家科技专项、极端环境与专题数据库资源</li>
+                <li>国家级质检中心检验认证与标准化数据</li>
+                <li>无机非金属领域顶级机构与产业链协同数据</li>
+              </ul>
+
+              <div class="foundation-stats">
+                <div class="foundation-stat">
+                  <strong>4 大类</strong>
+                  <span>核心数据源</span>
+                </div>
+                <div class="foundation-stat">
+                  <strong>11 亿+</strong>
+                  <span>多元数据规模</span>
+                </div>
+                <div class="foundation-stat">
+                  <strong>行业级</strong>
+                  <span>统一知识入口</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene scene-synergy" data-scene-index="2" data-scene-name="协同">
+        <div class="scene-shell">
+          <div class="synergy-copy">
+            <p class="scene-kicker">five-element synergy</p>
+            <h2 class="scene-headline">以 <span class="scene-accent">学科 · 配方 · 工艺 · 装备 · 验证</span> 构成智能研发核心引擎</h2>
+            <p class="scene-summary">五元协同并不是静态标签，而是一套持续迭代的研究机制。知识、模型、实验与工程条件在闭环中相互修正，推动材料研发从经验主导走向数据驱动。</p>
+
+            <div class="synergy-detail-card">
+              <span class="detail-label">Current Node</span>
+              <h3 class="detail-title" id="synergy-title">学科</h3>
+              <p class="detail-subtitle" id="synergy-subtitle">将不同学科的机理知识转化为可理解、可推理的结构化先验。</p>
+              <ul class="detail-points" id="synergy-points">
+                <li>沉淀七大学科基础规律与跨学科关系。</li>
+                <li>为模型提供先验边界，降低试错成本。</li>
+              </ul>
+            </div>
+
+            <div class="synergy-footer">
+              <span>正向预测</span>
+              <span>反向设计</span>
+              <span>自动归因</span>
+              <span>闭环迭代</span>
+            </div>
+          </div>
+
+          <div class="synergy-stage">
+            <div class="synergy-grid"></div>
+
+            <svg class="synergy-lines" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 18 L77 36 L67 73 L33 73 L23 36 Z"></path>
+              <path class="flow" d="M50 18 L77 36 L67 73 L33 73 L23 36 Z"></path>
+              <path d="M50 50 L50 18 M50 50 L77 36 M50 50 L67 73 M50 50 L33 73 M50 50 L23 36"></path>
+            </svg>
+
+            <div class="engine-core">
+              <div>
+                <strong>五元协同</strong>
+                <span>theory engine</span>
+              </div>
+            </div>
+
+            <button class="synergy-node node-a is-current" data-node="discipline" type="button">
+              <span class="node-title">学科</span>
+              <span class="node-mini">discipline</span>
+            </button>
+            <button class="synergy-node node-b" data-node="formula" type="button">
+              <span class="node-title">配方</span>
+              <span class="node-mini">formula</span>
+            </button>
+            <button class="synergy-node node-c" data-node="process" type="button">
+              <span class="node-title">工艺</span>
+              <span class="node-mini">process</span>
+            </button>
+            <button class="synergy-node node-d" data-node="equipment" type="button">
+              <span class="node-title">装备</span>
+              <span class="node-mini">equipment</span>
+            </button>
+            <button class="synergy-node node-e" data-node="validation" type="button">
+              <span class="node-title">验证</span>
+              <span class="node-mini">validation</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene scene-value" data-scene-index="3" data-scene-name="转化">
+        <div class="scene-shell">
+          <div class="value-head">
+            <div>
+              <p class="scene-kicker">value conversion</p>
+              <h2 class="scene-headline">让理论与底座最终落到 <span class="scene-accent">高价值成果输出</span></h2>
+              <p class="scene-summary">通过模型、标准、工程与服务的多路输出，把数据底座与五元协同转化为面向重大工程、低碳城市和产业出海的实际能力。</p>
+            </div>
+
+            <div class="value-badges">
+              <span>研发提速</span>
+              <span>行业标准</span>
+              <span>工程服务</span>
+              <span>产业协同</span>
+            </div>
+          </div>
+
+          <div class="value-grid">
+            <div class="value-column">
+              <article class="value-panel">
+                <h3>价值转化矩阵</h3>
+                <div class="value-highlight">
+                  <div class="highlight-line">
+                    <strong>研发</strong>
+                    <span>将数据、知识与验证结果汇聚为更高效的研发闭环。</span>
+                  </div>
+                  <div class="highlight-line">
+                    <strong>预测</strong>
+                    <span>形成材料性能快速预测、配方优化与工艺联动能力。</span>
+                  </div>
+                  <div class="highlight-line">
+                    <strong>标准</strong>
+                    <span>沉淀为行业知识产品、标准支撑与模型服务能力。</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="value-panel">
+                <h4>关键指标</h4>
+                <div class="value-metrics">
+                  <div class="value-metric">
+                    <strong>2166+</strong>
+                    <span>知识图谱节点</span>
+                  </div>
+                  <div class="value-metric">
+                    <strong>1300+</strong>
+                    <span>跨学科关系</span>
+                  </div>
+                  <div class="value-metric">
+                    <strong>61 万+</strong>
+                    <span>异构字符识别</span>
+                  </div>
+                  <div class="value-metric">
+                    <strong>100%</strong>
+                    <span>测试识别准确率</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="value-column">
+              <article class="value-panel">
+                <h3>从底座到应用的闭环</h3>
+                <p>底座提供多模态数据与统一知识入口，五元协同完成推理与优化，价值层面输出模型、标准、工程服务与产品化能力。</p>
+                <div class="conversion-flow">
+                  <div class="flow-block">数据底座</div>
+                  <div class="flow-arrow"></div>
+                  <div class="flow-block">五元协同</div>
+                  <div class="flow-arrow"></div>
+                  <div class="flow-block">价值转化</div>
+                </div>
+                <div class="value-footer">
+                  <div class="foot-chip">正向预测与反向设计并行，提升研发效率。</div>
+                  <div class="foot-chip">模型与实验互证，缩短从实验室到工程现场的路径。</div>
+                  <div class="foot-chip">知识与标准沉淀，形成可复用、可扩展的行业能力。</div>
+                </div>
+              </article>
+
+              <article class="value-panel">
+                <h4>输出能力</h4>
+                <p>面向低碳建材、重大工程、极端环境与产品出海场景，形成更具说服力的数据支撑与模型服务。</p>
+              </article>
+            </div>
+
+            <div class="value-column">
+              <article class="value-panel">
+                <h3>应用场景</h3>
+                <div class="scenario-list">
+                  <div class="scenario-item">
+                    <div class="scenario-mark">01</div>
+                    <div class="scenario-text">
+                      <strong>重大工程</strong>
+                      <span>面向极端环境、航空航天、重大基础设施的高性能材料设计。</span>
+                    </div>
+                  </div>
+                  <div class="scenario-item">
+                    <div class="scenario-mark">02</div>
+                    <div class="scenario-text">
+                      <strong>低碳城市</strong>
+                      <span>支撑城市双碳平台、生命周期评价与低碳建材应用。</span>
+                    </div>
+                  </div>
+                  <div class="scenario-item">
+                    <div class="scenario-mark">03</div>
+                    <div class="scenario-text">
+                      <strong>产业出海</strong>
+                      <span>快速构建应对政策与国际认证要求的专项数据支撑。</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="value-panel">
+                <h4>终局表达</h4>
+                <p>CBMA 不只是一个数据库，而是将行业知识、数据资产与工程验证组织为可持续演化的数据智能体系。</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="control-bar">
+      <div class="scene-status">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span class="scene-index" id="scene-index">01 / 04</span>
+        <span class="scene-name" id="scene-name">序幕</span>
+      </div>
+
+      <div class="control-group">
+        <button class="nav-button" data-action="prev" aria-label="上一幕" type="button">‹</button>
+        <div class="scene-dots" role="tablist" aria-label="场景切换">
+          <button class="scene-dot is-current" data-target="0" aria-label="切换到第 1 幕" type="button"></button>
+          <button class="scene-dot" data-target="1" aria-label="切换到第 2 幕" type="button"></button>
+          <button class="scene-dot" data-target="2" aria-label="切换到第 3 幕" type="button"></button>
+          <button class="scene-dot" data-target="3" aria-label="切换到第 4 幕" type="button"></button>
+        </div>
+        <button class="nav-button" data-action="next" aria-label="下一幕" type="button">›</button>
+        <button class="autoplay-button" id="autoplay-toggle" type="button">Auto</button>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const scenes = Array.from(document.querySelectorAll(".scene"));
+    const dots = Array.from(document.querySelectorAll(".scene-dot"));
+    const stage = document.querySelector(".stage-shell");
+    const indexLabel = document.getElementById("scene-index");
+    const nameLabel = document.getElementById("scene-name");
+    const autoplayToggle = document.getElementById("autoplay-toggle");
+    const sceneDuration = 8200;
+
+    let activeScene = 0;
+    let autoplayTimer = null;
+    let autoplayEnabled = true;
+    let synergyTimer = null;
+
+    const synergyData = {
+      discipline: {
+        title: "学科",
+        subtitle: "将不同学科的机理知识转化为可理解、可推理的结构化先验。",
+        points: [
+          "沉淀七大学科基础规律与跨学科关联关系。",
+          "把基础定律与经验知识映射为模型可用的先验边界。"
+        ]
+      },
+      formula: {
+        title: "配方",
+        subtitle: "把传统试错式设计升级为由知识引导、模型参与的智能生成过程。",
+        points: [
+          "在学科知识指导下形成初始配方，再进行智能优化。",
+          "支持材料性能目标驱动的反向设计与快速筛选。"
+        ]
+      },
+      process: {
+        title: "工艺",
+        subtitle: "把温度、压力、时间等动态参数纳入统一时序过程建模。",
+        points: [
+          "连接实验与生产过程中的关键参数轨迹。",
+          "利用数据归因能力解释工艺变化对结构演化的影响。"
+        ]
+      },
+      equipment: {
+        title: "装备",
+        subtitle: "将装备能力与工程边界纳入模型，使设计结果更接近真实落地条件。",
+        points: [
+          "把窑炉、球磨、监测系统等设备特性转化为设计约束。",
+          "打通研发设计与工业放大之间的工程鸿沟。"
+        ]
+      },
+      validation: {
+        title: "验证",
+        subtitle: "以实验和服役反馈形成闭环，让模型持续修正并逼近真实世界。",
+        points: [
+          "把成功与失败的实测结果作为高质量反馈数据。",
+          "构建从知识到推理、到实验、再到微调的新模型闭环。"
+        ]
+      }
+    };
+
+    const synergyNodes = Array.from(document.querySelectorAll(".synergy-node"));
+    const synergyTitle = document.getElementById("synergy-title");
+    const synergySubtitle = document.getElementById("synergy-subtitle");
+    const synergyPoints = document.getElementById("synergy-points");
+    let activeSynergy = 0;
+
+    function updateSceneMeta() {
+      const displayIndex = String(activeScene + 1).padStart(2, "0");
+      const displayTotal = String(scenes.length).padStart(2, "0");
+      indexLabel.textContent = `${displayIndex} / ${displayTotal}`;
+      nameLabel.textContent = scenes[activeScene].dataset.sceneName || "";
+    }
+
+    function renderScene(index) {
+      activeScene = (index + scenes.length) % scenes.length;
+      stage.dataset.scene = String(activeScene);
+
+      scenes.forEach((scene, sceneIndex) => {
+        scene.classList.toggle("is-active", sceneIndex === activeScene);
+      });
+
+      dots.forEach((dot, dotIndex) => {
+        dot.classList.toggle("is-current", dotIndex === activeScene);
+      });
+
+      updateSceneMeta();
+
+      if (activeScene === 2) {
+        startSynergyRotation();
+      } else {
+        stopSynergyRotation();
+      }
+    }
+
+    function startAutoplay() {
+      clearInterval(autoplayTimer);
+      if (!autoplayEnabled) {
+        return;
+      }
+      autoplayTimer = window.setInterval(() => {
+        renderScene(activeScene + 1);
+      }, sceneDuration);
+    }
+
+    function setAutoplay(enabled) {
+      autoplayEnabled = enabled;
+      autoplayToggle.classList.toggle("is-paused", !enabled);
+      autoplayToggle.textContent = enabled ? "Auto" : "Pause";
+      startAutoplay();
+    }
+
+    function updateSynergy(nodeKey) {
+      const detail = synergyData[nodeKey];
+      if (!detail) {
+        return;
+      }
+
+      synergyNodes.forEach((node) => {
+        node.classList.toggle("is-current", node.dataset.node === nodeKey);
+      });
+
+      synergyTitle.textContent = detail.title;
+      synergySubtitle.textContent = detail.subtitle;
+      synergyPoints.innerHTML = detail.points.map((point) => `<li>${point}</li>`).join("");
+      activeSynergy = synergyNodes.findIndex((node) => node.dataset.node === nodeKey);
+    }
+
+    function startSynergyRotation() {
+      clearInterval(synergyTimer);
+      synergyTimer = window.setInterval(() => {
+        const nextIndex = (activeSynergy + 1) % synergyNodes.length;
+        updateSynergy(synergyNodes[nextIndex].dataset.node);
+      }, 1800);
+    }
+
+    function stopSynergyRotation() {
+      clearInterval(synergyTimer);
+    }
+
+    document.addEventListener("click", (event) => {
+      if (event.target === autoplayToggle) {
+        setAutoplay(!autoplayEnabled);
+        return;
+      }
+
+      const sceneButton = event.target.closest("[data-action], [data-target]");
+      if (!sceneButton) {
+        return;
+      }
+
+      if (sceneButton.dataset.action === "prev") {
+        renderScene(activeScene - 1);
+      }
+
+      if (sceneButton.dataset.action === "next") {
+        renderScene(activeScene + 1);
+      }
+
+      if (sceneButton.dataset.target) {
+        renderScene(Number(sceneButton.dataset.target));
+      }
+
+      startAutoplay();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        renderScene(activeScene - 1);
+        startAutoplay();
+      }
+
+      if (event.key === "ArrowRight") {
+        renderScene(activeScene + 1);
+        startAutoplay();
+      }
+
+      if (event.key === " " || event.key === "Spacebar") {
+        event.preventDefault();
+        setAutoplay(!autoplayEnabled);
+      }
+    });
+
+    synergyNodes.forEach((node) => {
+      node.addEventListener("click", () => {
+        updateSynergy(node.dataset.node);
+        renderScene(2);
+        startAutoplay();
+        startSynergyRotation();
+      });
+    });
+
+    updateSynergy("discipline");
+    renderScene(0);
+    setAutoplay(true);
+  </script>
+</body>
+</html>
